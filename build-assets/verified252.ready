@@ -1,1 +1,1 @@
-2.5.2 source archive segments uploaded. Verify concatenated SHA256 and build APK.
+All 29 archive segments individually verified against local Base64 source by FNV-1a; rebuild and verify archive SHA256 + APK.
