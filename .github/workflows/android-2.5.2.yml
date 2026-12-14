@@ -26,7 +26,7 @@ jobs:
       - uses: android-actions/setup-android@v4.0.4
 
       - name: Install Android SDK 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64"
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64" "platforms;android-36" "system-images;android-36;google_apis;x86_64"
 
       - name: Restore verified 2.5.2 project archive
         run: |
@@ -143,6 +143,20 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
+          target: google_apis
+          emulator-boot-timeout: 1200
+          disable-linux-hw-accel: false
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            python3 source/OnePieceAIWorld_2.5.2/tools/emulator_smoke.py source/OnePieceAIWorld_2.5.2/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Install and test app on Android 16 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
           target: google_apis
           emulator-boot-timeout: 1200
           disable-linux-hw-accel: false
