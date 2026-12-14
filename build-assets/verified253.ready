@@ -1,1 +1,1 @@
-Retry Android 2.5.3 emulator test with KVM explicitly enabled and hardware acceleration forced on; API 35 Google APIs x86_64 image preinstalled, 1200-second boot timeout. Build, sign-check, run UI/AU persistence smoke, upload only after success.
+2.5.3 final compatibility test: run complete build and regression validations, verify APK signature, execute UI/AU persistence smoke on Android 15 API 35 and Android 16 API 36 emulators with KVM hardware acceleration, upload only after both pass.
