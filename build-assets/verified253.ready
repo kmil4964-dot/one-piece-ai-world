@@ -1,1 +1,1 @@
-Retry 2.5.3 emulator smoke test. Android 15 Google APIs x86_64 system image is preinstalled before AVD launch, boot timeout 1200 seconds. Build 2.5.3 Azure Dragon preview, verify package/signature, install and test tabs/AU create/persistence, upload only on success.
+Retry Android 2.5.3 emulator test with KVM explicitly enabled and hardware acceleration forced on; API 35 Google APIs x86_64 image preinstalled, 1200-second boot timeout. Build, sign-check, run UI/AU persistence smoke, upload only after success.
