@@ -53,13 +53,16 @@ jobs:
           from pathlib import Path
           path = Path("settings.gradle.kts")
           source = path.read_text()
-          needle = "        google()\\n        mavenCentral()"
-          replacement = (
-              "        google()\\n"
-              '        maven { url = uri("https://maven-central-asia.storage-download.googleapis.com/maven2/") }\\n'
-              '        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }\\n'
-              "        mavenCentral()"
-          )
+          needle = """        google()
+                  mavenCentral()"""
+          replacement = """        google()
+                  maven { url = uri("https://maven-central-asia.storage-download.googleapis.com/maven2/") }
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+                  mavenCentral()"""
+          # Remove the indentation introduced by YAML's block indentation from the
+          # Python triple-quoted lines; the source repository lines retain 8 spaces.
+          needle = needle.replace("                  ", "        ")
+          replacement = replacement.replace("                  ", "        ")
           count = source.count(needle)
           if count != 2:
               raise SystemExit(f"Expected 2 repository blocks to patch, found {count}")
