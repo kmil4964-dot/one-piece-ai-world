@@ -1,1 +1,1 @@
-All 29 archive segments individually verified against local Base64 source by FNV-1a; rebuild and verify archive SHA256 + APK.
+All 29 segments match. Archive SHA256 verified. CI memory raised to avoid Metaspace OOM; rebuild now.
