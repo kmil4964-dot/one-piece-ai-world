@@ -1,9 +1,6 @@
 name: Build One Piece AI World 2.5.2
 
 on:
-  push:
-    branches:
-      - build/android-2.5.2-source
   workflow_dispatch:
 
 permissions:
