@@ -38,11 +38,28 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Raise Gradle memory limits for CI
+      - name: Configure Gradle memory and Maven Central mirrors
         working-directory: source/OnePieceAIWorld_2.5.2
         run: |
           set -euo pipefail
           sed -i 's/-Xmx512m/-Xmx2g/; s/MaxMetaspaceSize=192m/MaxMetaspaceSize=768m/; s/ReservedCodeCacheSize=64m/ReservedCodeCacheSize=256m/' gradle.properties
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("settings.gradle.kts")
+          source = path.read_text()
+          needle = "        google()\n        mavenCentral()"
+          replacement = (
+              "        google()\n"
+              '        maven { url = uri("https://maven-central-asia.storage-download.googleapis.com/maven2/") }\n'
+              '        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }\n'
+              "        mavenCentral()"
+          )
+          count = source.count(needle)
+          if count != 2:
+              raise SystemExit(f"Expected 2 repository blocks to patch, found {count}")
+          path.write_text(source.replace(needle, replacement))
+          print(path.read_text())
+          PY
           cat gradle.properties
       - name: Build debug APK
         working-directory: source/OnePieceAIWorld_2.5.2
