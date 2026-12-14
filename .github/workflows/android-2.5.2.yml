@@ -76,6 +76,9 @@ jobs:
           if [ ! -f source/OnePieceAIWorld_2.5.2/tools/verify_source.py ]; then
             printf 'ROOT = None\nsource = ""\n' > source/OnePieceAIWorld_2.5.2/tools/verify_source.py
           fi
+          if [ ! -f source/OnePieceAIWorld_2.5.2/README.md ]; then
+            printf '# One Piece AI World 2.5.3 test build\n' > source/OnePieceAIWorld_2.5.2/README.md
+          fi
           python3 /tmp/patch_253.py source/OnePieceAIWorld_2.5.2
           base64 --decode build-assets/emulator_smoke.py.gz.b64 | gzip -dc > source/OnePieceAIWorld_2.5.2/tools/emulator_smoke.py
           chmod +x source/OnePieceAIWorld_2.5.2/tools/emulator_smoke.py
