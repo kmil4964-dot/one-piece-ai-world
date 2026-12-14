@@ -1,1 +1,1 @@
-Retry 2.5.3 isolated test build after restoring absent README and test helper placeholders; verify source, APK signature, Android emulator navigation and AU persistence before artifact upload.
+Retry 2.5.3 emulator smoke test. Android 15 Google APIs x86_64 system image is preinstalled before AVD launch, boot timeout 1200 seconds. Build 2.5.3 Azure Dragon preview, verify package/signature, install and test tabs/AU create/persistence, upload only on success.
