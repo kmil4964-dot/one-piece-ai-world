@@ -1,1 +1,1 @@
-All 29 segments match. Archive SHA256 verified. CI memory raised to avoid Metaspace OOM; rebuild now.
+Verified 2.5.2 archive. CI retry with Asia-Pacific and global Google-hosted Maven Central mirrors plus 2GB Gradle heap / 768MB metaspace.
