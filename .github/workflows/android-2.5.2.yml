@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - build/android-2.5.2-source
+    paths:
+      - build-assets/verified252.ready
   workflow_dispatch:
 
 permissions:
@@ -22,16 +24,17 @@ jobs:
       - uses: android-actions/setup-android@v4.0.4
       - name: Install Android SDK 35
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - name: Restore source archive with integrity verification
+      - name: Restore verified 2.5.2 project archive
         run: |
           set -euo pipefail
-          cat build-assets/source252.part*.b64 | base64 --decode > /tmp/source252.tar.xz
-          echo "8a0586ead026c8214f95db3fe54dc9c1e03e0289896f5bf717f3e18c31d34b80  /tmp/source252.tar.xz" | sha256sum --check
+          cat build-assets/verified252.build*.b64 | base64 --decode > /tmp/source252.tar.xz
+          echo "d6fc556f81bb68ebf30cb446a8a93fa4ad837278519513311e1da70622ab5284  /tmp/source252.tar.xz" | sha256sum --check
           xz --test /tmp/source252.tar.xz
-          mkdir -p source
-          tar -xJf /tmp/source252.tar.xz -C source
+          mkdir -p source/OnePieceAIWorld_2.5.2
+          tar -xJf /tmp/source252.tar.xz -C source/OnePieceAIWorld_2.5.2
           test -f source/OnePieceAIWorld_2.5.2/settings.gradle.kts
           test -f source/OnePieceAIWorld_2.5.2/app/src/main/java/com/onepiece/world/MainActivity.java
+          test -f source/OnePieceAIWorld_2.5.2/app/src/main/assets/ren_au_settingbook.txt
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
