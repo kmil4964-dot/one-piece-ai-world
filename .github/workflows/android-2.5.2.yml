@@ -14,52 +14,38 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Check out source container
-        uses: actions/checkout@v4
-
-      - name: Restore and verify 2.5.2 source
-        run: |
-          set -euo pipefail
-          cat build-assets/source.part*.b64 | base64 --decode > /tmp/OnePieceAIWorld_2.5.2.tar.xz
-          xz --test /tmp/OnePieceAIWorld_2.5.2.tar.xz
-          mkdir -p source
-          tar -xJf /tmp/OnePieceAIWorld_2.5.2.tar.xz -C source
-          test -f source/OnePieceAIWorld_2.5.2/settings.gradle.kts
-          test -f source/OnePieceAIWorld_2.5.2/app/src/main/java/com/onepiece/world/MainActivity.java
-          test -f source/OnePieceAIWorld_2.5.2/app/src/main/assets/ren_au_settingbook.txt
-          echo "Source archive restored successfully"
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      - uses: android-actions/setup-android@v3
       - name: Install Android SDK 35
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
+      - name: Restore source archive with integrity verification
+        run: |
+          set -euo pipefail
+          cat build-assets/source252.part*.b64 | base64 --decode > /tmp/source252.tar.xz
+          echo "8a0586ead026c8214f95db3fe54dc9c1e03e0289896f5bf717f3e18c31d34b80  /tmp/source252.tar.xz" | sha256sum --check
+          xz --test /tmp/source252.tar.xz
+          mkdir -p source
+          tar -xJf /tmp/source252.tar.xz -C source
+          test -f source/OnePieceAIWorld_2.5.2/settings.gradle.kts
+          test -f source/OnePieceAIWorld_2.5.2/app/src/main/java/com/onepiece/world/MainActivity.java
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
       - name: Build debug APK
         working-directory: source/OnePieceAIWorld_2.5.2
         run: gradle --no-daemon --stacktrace :app:assembleDebug
-
-      - name: Confirm APK package
+      - name: Verify APK
         run: |
           set -euo pipefail
           APK=source/OnePieceAIWorld_2.5.2/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           ls -lh "$APK"
           sha256sum "$APK"
-
-      - name: Upload installable APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: OnePieceAIWorld-2.5.2-debug-apk
           path: source/OnePieceAIWorld_2.5.2/app/build/outputs/apk/debug/app-debug.apk
