@@ -38,9 +38,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Raise Gradle memory limits for CI
+        working-directory: source/OnePieceAIWorld_2.5.2
+        run: |
+          set -euo pipefail
+          sed -i 's/-Xmx512m/-Xmx2g/; s/MaxMetaspaceSize=192m/MaxMetaspaceSize=768m/; s/ReservedCodeCacheSize=64m/ReservedCodeCacheSize=256m/' gradle.properties
+          cat gradle.properties
       - name: Build debug APK
         working-directory: source/OnePieceAIWorld_2.5.2
-        run: gradle --no-daemon --stacktrace :app:assembleDebug
+        run: gradle --no-daemon --max-workers=1 --stacktrace :app:assembleDebug
       - name: Verify APK
         run: |
           set -euo pipefail
