@@ -53,21 +53,19 @@ jobs:
           from pathlib import Path
           path = Path("settings.gradle.kts")
           source = path.read_text()
-          needle = """        google()
-                  mavenCentral()"""
-          replacement = """        google()
-                  maven { url = uri("https://maven-central-asia.storage-download.googleapis.com/maven2/") }
-                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
-                  mavenCentral()"""
-          needle = needle.replace("                  ", "        ")
-          replacement = replacement.replace("                  ", "        ")
+          nl = chr(10)
+          needle = "        google()" + nl + "        mavenCentral()"
+          replacement = (
+              "        google()" + nl
+              + '        maven { url = uri("https://maven-central-asia.storage-download.googleapis.com/maven2/") }' + nl
+              + '        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }' + nl
+              + "        mavenCentral()"
+          )
           count = source.count(needle)
           if count != 2:
               raise SystemExit(f"Expected 2 repository blocks to patch, found {count}")
           path.write_text(source.replace(needle, replacement))
           print("PASS Gradle Maven mirror configuration")
-
-          - name: Note malformed YAML block if this line is encountered
           PY
 
       - name: Apply safe 2.5.3 migration and Azure Dragon baseline
