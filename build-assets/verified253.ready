@@ -1,1 +1,1 @@
-One Piece AI World 2.5.3 isolated-preview build retry. Restore source archive, run safe Azure Dragon AU migration, verify settingbook integrity and startup status, build and sign-check APK, install and execute UI persistence smoke on Android 15 emulator, upload only after full success.
+Retry 2.5.3 isolated test build after restoring absent README and test helper placeholders; verify source, APK signature, Android emulator navigation and AU persistence before artifact upload.
