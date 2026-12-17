@@ -1,1 +1,1 @@
-2.5.3 final compatibility test: run complete build and regression validations, verify APK signature, execute UI/AU persistence smoke on Android 15 API 35 and Android 16 API 36 emulators with KVM hardware acceleration, upload only after both pass.
+Inspect real API/AU settings UI controls on Android 15 and 16 emulators and record editable field labels for safe non-secret test cases.
