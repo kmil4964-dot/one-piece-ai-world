@@ -144,12 +144,27 @@ def main() -> None:
     if BACKUP_NAME not in "\n".join(picker):
         click_part("Downloads",4) or click_part("Download",4) or click_part("다운로드",4)
     wait_part((BACKUP_NAME,),20)
-    if not click_part(BACKUP_NAME,8):
-        raise AssertionError("Exported backup file was not selectable in the open picker")
-    # ACTION_OPEN_DOCUMENT may use a separate Open button, depending on Android version.
+    # DocumentsUI exposes a preview row and a file-name label as separate
+    # accessibility nodes. Prefer the clickable preview row, not the label.
+    root = ui_tree()
+    matching = [n for n in nodes(root) if BACKUP_NAME.lower() in (n.attrib.get("text","")+" "+n.attrib.get("content-desc","")).lower()]
+    print("BACKUP_FILE_MATCH_NODES", [n.attrib for n in matching])
+    preview = [n for n in nodes(root) if "preview the file" in (n.attrib.get("text","")+" "+n.attrib.get("content-desc","")).lower()]
+    candidate = next((n for n in preview if n.attrib.get("clickable") == "true"), None)
+    if candidate is None:
+        candidate = next((n for n in matching if n.attrib.get("clickable") == "true"), None)
+    if candidate is None:
+        raise AssertionError("No clickable file row in Android document picker")
+    click_node(candidate)
+    print("BACKUP_FILE_ROW_TAPPED", candidate.attrib)
     time.sleep(1)
-    if not click_part("Open",3):
-        click_part("열기",3)
+    root = ui_tree()
+    print("BACKUP_PICKER_AFTER_SELECT", repr(visible(root)))
+    # ACTION_OPEN_DOCUMENT can require the explicit Open action after selection.
+    opened = click_part("Open",4) or click_part("열기",4) or click_part("Select",3) or click_part("선택",3)
+    if not opened:
+        adb("shell","input","keyevent","KEYCODE_ENTER",check=False)
+        time.sleep(1)
     confirmation = wait_part(("백업 안의 AU들을 현재 데이터에 추가할까?", "가져온 AU는", "복원까지 완료했어", "가져온 AU"), 25)
     if any("백업 안의 AU들을 현재 데이터에 추가할까?" in item for item in confirmation):
         if not click_part("가져오기", 8):
