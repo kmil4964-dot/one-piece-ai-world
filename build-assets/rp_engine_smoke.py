@@ -71,9 +71,9 @@ for needle in required_cards:
 # These AU-specific guardrails prevent a canon card from overwriting confirmed user settings.
 for needle in (
     "활성 AU가 비능력자라고 확정하면 그 AU에서는 열매",
-    "활성 AU의 확정 설정은 과거 자유 선장 출신",
-    "현재 AU에서는 비성적인 미성숙한 호감",
-    "활성 AU에서 11세",
+    "활성 AU가 현재 직책·소속·패배·합류 여부를 다르게 정하면",
+    "미성년 설정에서는 비성적인 미성숙한 호감",
+    "활성 AU 시간축",
     "다른 AU",
 ):
     if needle not in core + cards:
