@@ -128,8 +128,9 @@ def main() -> None:
         raise AssertionError("Backup JSON root must be an object")
     if "청룡 렌 AU" not in raw:
         raise AssertionError("Exported backup did not contain the active Azure Dragon AU")
-    if "sk-invalid-test-automation" in raw:
-        raise AssertionError("API test credential leaked into the backup")
+    for secret_marker in ("sk-invalid-test-automation", "sk-or-v1-invalid-automation"):
+        if secret_marker in raw:
+            raise AssertionError("API test credential leaked into the backup")
     print("PASS backup export: valid JSON, active AU present, API test credential absent")
     print("BACKUP_JSON_TOP_LEVEL_KEYS", sorted(payload.keys()))
 
