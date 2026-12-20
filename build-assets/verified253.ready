@@ -5,3 +5,4 @@ Add ADB boot and UIAutomator preflight to stabilize Android 15/16 smoke tests.
 Apply OpenRouter max_tokens compatibility change in generated app source.
 Replace shell preflight loops with Python subprocess ADB/UIAutomator readiness checks.
 Fix OpenRouter Spinner test selection and verify SAF backup round-trip on Android 15/16.
+Export source files for direct RP engine audit.
