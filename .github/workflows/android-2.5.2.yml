@@ -186,6 +186,8 @@ jobs:
           disable-animations: true
           script: |
             python3 source/OnePieceAIWorld_2.5.2/tools/emulator_smoke.py source/OnePieceAIWorld_2.5.2/app/build/outputs/apk/debug/app-debug.apk
+            python3 build-assets/api_openrouter_smoke.py
+            python3 build-assets/backup_roundtrip.py
 
       - name: Install and test app on Android 16 emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -200,6 +202,8 @@ jobs:
           disable-animations: true
           script: |
             python3 source/OnePieceAIWorld_2.5.2/tools/emulator_smoke.py source/OnePieceAIWorld_2.5.2/app/build/outputs/apk/debug/app-debug.apk
+            python3 build-assets/api_openrouter_smoke.py
+            python3 build-assets/backup_roundtrip.py
 
       - name: Upload emulator-tested APK
         uses: actions/upload-artifact@v4
