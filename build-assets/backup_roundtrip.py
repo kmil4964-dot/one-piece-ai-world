@@ -149,6 +149,10 @@ def main() -> None:
     time.sleep(1)
     if not click_part("Open",3):
         click_part("열기",3)
+    confirmation = wait_part(("백업 안의 AU들을 현재 데이터에 추가할까?", "가져온 AU는", "복원까지 완료했어", "가져온 AU"), 25)
+    if any("백업 안의 AU들을 현재 데이터에 추가할까?" in item for item in confirmation):
+        if not click_part("가져오기", 8):
+            raise AssertionError("Import confirmation dialog did not expose its import action")
     imported_ui=wait_part(("가져온 AU는","복원까지 완료했어","가져온 AU","백업 저장"),35)
     print("BACKUP_IMPORT_RESULT", repr(imported_ui))
     print("PASS backup round-trip: exported JSON was selected and app reported restored AU data")
