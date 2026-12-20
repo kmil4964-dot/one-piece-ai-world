@@ -11,3 +11,4 @@ RP engine patch v2: always-on canon core, scene-based cards, larger NPC and S/M/
 RP smoke test core-header assertion corrected; execute updated refactor verification.
 Fix AU-isolation smoke assertion and rerun canon refactor build.
 Fix Java parser escaping and rebuild RP canon patch.
+Expanded source-grounded canon cards for Wano cast; removed cross-AU hardcoded assumptions.
