@@ -94,6 +94,8 @@ jobs:
           path.write_text(source.replace(old, new))
           print("PASS OpenRouter Chat Completions uses broadly supported max_tokens")
           PY
+          python3 build-assets/rp_engine_patch.py source/OnePieceAIWorld_2.5.2
+          python3 build-assets/rp_engine_smoke.py source/OnePieceAIWorld_2.5.2
           base64 --decode build-assets/emulator_smoke.py.gz.b64 | gzip -dc > source/OnePieceAIWorld_2.5.2/tools/emulator_smoke.py
           chmod +x source/OnePieceAIWorld_2.5.2/tools/emulator_smoke.py
           grep -q 'com.onepiece.world.v253' source/OnePieceAIWorld_2.5.2/app/build.gradle.kts
@@ -118,12 +120,15 @@ jobs:
           assert 'isUntouchedBlackDragonStarter(previouslyActive)' in main
           assert '준비됐어. 현재 AU와 API 설정을 확인해 줘.' in main
           assert 'applicationId = "com.onepiece.world.v253"' in gradle
-          assert 'versionCode = 31' in gradle and 'versionName = "2.5.3"' in gradle
+          assert 'versionCode = 32' in gradle and 'versionName = "2.5.3"' in gradle
           assert 'body.put("max_tokens", normalizeOutputTokenLimit(maxOutputTokens));' in main
           assert 'body.put("max_completion_tokens", normalizeOutputTokenLimit(maxOutputTokens));' not in main
           assert 'One Piece AI World 2.5.3 테스트판' in manifest
           assert book.stat().st_size == 253652
           assert digest == "502665a36f5386813a85970117122d1390ad1c28c76836cf78c621d3cbb9bcee"
+          assert (root / "app/src/main/assets/rp_engine_core.txt").is_file()
+          assert (root / "app/src/main/assets/one_piece_canon_cards.txt").is_file()
+          assert "readRpEngineCore()" in main and "buildRelevantCanonReferences" in main
           print("PASS migrated source assertions")
           print(f"PASS settingbook: {book.stat().st_size} bytes / SHA256 {digest}")
           PY
