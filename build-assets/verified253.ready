@@ -2,3 +2,4 @@ Run an isolated OpenAI invalid-key error-path test and inspect world/chat contro
 Audit OpenAI/OpenRouter paths and backup/restore implementation before making targeted fixes.
 Fix DocumentsUI backup row selection; dump exact API provider selector and SAF flow for source verification.
 Add ADB boot and UIAutomator preflight to stabilize Android 15/16 smoke tests.
+Apply OpenRouter max_tokens compatibility change in generated app source.
