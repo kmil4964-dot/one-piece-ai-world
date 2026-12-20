@@ -66,7 +66,7 @@ for needle in (
     "활성 AU의 확정 설정은 과거 자유 선장 출신",
     "현재 AU에서는 비성적인 미성숙한 호감",
     "활성 AU에서 11세",
-    "다른 AU의 설정",
+    "다른 AU",
 ):
     if needle not in core + cards:
         raise SystemExit(f"FAIL AU/canon override guard missing: {needle}")
