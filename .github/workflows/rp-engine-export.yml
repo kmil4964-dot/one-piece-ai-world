@@ -53,6 +53,7 @@ jobs:
           print("PASS migrated MainActivity")
           PY
           python3 build-assets/rp_engine_patch.py source/OnePieceAIWorld_2.5.2
+          python3 build-assets/rp_engine_smoke.py source/OnePieceAIWorld_2.5.2
 
       - name: Package restored RP engine source
         run: |
