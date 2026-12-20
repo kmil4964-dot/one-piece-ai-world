@@ -52,6 +52,7 @@ jobs:
           path.write_text(source.replace(old, new))
           print("PASS migrated MainActivity")
           PY
+          python3 build-assets/rp_engine_patch.py source/OnePieceAIWorld_2.5.2
 
       - name: Package restored RP engine source
         run: |
@@ -59,7 +60,10 @@ jobs:
           mkdir -p /tmp/onepiece-rp-source
           cp source/OnePieceAIWorld_2.5.2/app/src/main/java/com/onepiece/world/MainActivity.java /tmp/onepiece-rp-source/MainActivity.java
           cp source/OnePieceAIWorld_2.5.2/app/src/main/assets/ren_au_settingbook.txt /tmp/onepiece-rp-source/ren_au_settingbook.txt
+          cp source/OnePieceAIWorld_2.5.2/app/src/main/assets/rp_engine_core.txt /tmp/onepiece-rp-source/rp_engine_core.txt
+          cp source/OnePieceAIWorld_2.5.2/app/src/main/assets/one_piece_canon_cards.txt /tmp/onepiece-rp-source/one_piece_canon_cards.txt
           cp source/OnePieceAIWorld_2.5.2/app/build.gradle.kts /tmp/onepiece-rp-source/app-build.gradle.kts
+          grep -q "versionCode = 32" /tmp/onepiece-rp-source/app-build.gradle.kts
           cp source/OnePieceAIWorld_2.5.2/app/src/main/AndroidManifest.xml /tmp/onepiece-rp-source/AndroidManifest.xml
           cd /tmp
           zip -qr onepiece-rp-source-audit.zip onepiece-rp-source
