@@ -103,18 +103,40 @@ def select_openrouter():
                     if clickable_ancestor(root, n) is not None), exact_openai[0])
     tap(spinner)
     print("OPENROUTER_PROVIDER_DROPDOWN_OPEN", spinner.attrib)
-    # Only select an exact, clickable menu row; never match the help text mentioning OpenRouter keys.
-    menu_root, option = wait_exact("OpenRouter", 10, require_clickable=True)
-    tap(option)
-    print("OPENROUTER_PROVIDER_OPTION_SELECTED", option.attrib)
-    # Verify the closed spinner now reports OpenRouter as its exact selected value.
-    selected_root, selected = wait_exact("OpenRouter", 8, require_clickable=False)
-    exact_values = [n for n in nodes(selected_root) if text_of(n) in ("OpenAI", "OpenRouter")]
-    print("OPENROUTER_PROVIDER_VALUES_AFTER_SELECT", [n.attrib for n in exact_values])
-    if not any(text_of(n) == "OpenRouter" for n in exact_values):
-        raise AssertionError("OpenRouter provider selection did not persist")
-    # The option must have disappeared from the popup; the selected value remains in settings.
-    print("PASS provider selection: OpenRouter is visibly selected")
+
+    # Android's Spinner popup renders the option text but may expose it without
+    # clickable=true. Tap the actual rendered option bounds, then verify the
+    # selected value inside the Spinner's own bounds after the popup closes.
+    end = time.time() + 10
+    selected = False
+    while time.time() < end:
+        root = tree()
+        option = next((n for n in nodes(root) if text_of(n) == "OpenRouter"), None)
+        if option is not None:
+            print("OPENROUTER_PROVIDER_OPTION_NODE", option.attrib)
+            tap(option)
+            time.sleep(0.9)
+            root = tree()
+            spinner_nodes = [n for n in root.iter("node")
+                             if n.attrib.get("class") == "android.widget.Spinner"]
+            if not spinner_nodes:
+                raise AssertionError("Provider Spinner disappeared after selection")
+            x1, y1, x2, y2 = bounds(spinner_nodes[0])
+            in_spinner = []
+            for n in nodes(root):
+                if text_of(n) not in ("OpenAI", "OpenRouter"):
+                    continue
+                nx1, ny1, nx2, ny2 = bounds(n)
+                if x1 <= nx1 and y1 <= ny1 and nx2 <= x2 and ny2 <= y2:
+                    in_spinner.append(text_of(n))
+            print("OPENROUTER_SPINNER_SELECTION", in_spinner)
+            if in_spinner == ["OpenRouter"] or "OpenRouter" in in_spinner and "OpenAI" not in in_spinner:
+                print("PASS provider selection: OpenRouter visibly selected in Spinner")
+                selected = True
+                break
+        time.sleep(0.4)
+    if not selected:
+        raise AssertionError(f"OpenRouter selection did not persist in provider Spinner; visible={visible(tree())}")
 
 def edit(index: int, value: str):
     root = tree()
