@@ -124,6 +124,14 @@ jobs:
           import re
           main = Path("app/src/main/java/com/onepiece/world/MainActivity.java")
           lines = main.read_text(errors="replace").splitlines()
+          for title, first, last in (
+              ("API request body and provider handling", 1695, 1791),
+              ("API provider selector and test capture", 2728, 2787),
+              ("Backup picker launch and result handling", 2358, 2445),
+          ):
+              print(f"\\n=== {title} lines {first}-{last} ===")
+              for number in range(first, min(last, len(lines)) + 1):
+                  print(f"{number}: {lines[number-1]}")
           groups = {
               "API transport and response handling": re.compile(r"openai|openrouter|api\.openai\.com|Authorization|Bearer |HttpURLConnection|OkHttp|setConnectTimeout|setReadTimeout|getResponseCode|getErrorStream|getInputStream|disconnect\(", re.I),
               "Backup export/import and SAF": re.compile(r"backup|export|import|ACTION_CREATE_DOCUMENT|ACTION_OPEN_DOCUMENT|createDocument|openDocument|ContentResolver|onActivityResult|ActivityResult|requestCode", re.I),
