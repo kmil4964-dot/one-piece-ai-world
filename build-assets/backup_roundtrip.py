@@ -137,7 +137,7 @@ def main() -> None:
     # Import the exact file just written through the Android Storage Access Framework.
     if not click_part("AU 설정"):
         raise AssertionError("Could not return to AU settings")
-    scroll_click("AU 백업 가져오기")
+    scroll_click("백업에서 AU 데이터 가져오기")
     picker=wait_part((BACKUP_NAME,"Downloads","Download","다운로드"),25)
     print("BACKUP_OPEN_PICKER", repr(picker))
     # Navigate into Downloads if the picker opens at a different provider location.
