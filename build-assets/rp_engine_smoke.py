@@ -55,6 +55,14 @@ required_cards = [
     "## 사사키|Sasaki",
     "## 후즈 후|Who's Who",
     "## 루피|Monkey D. Luffy",
+    "## 잭|Jack",
+    "## 블랙마리아|Black Maria",
+    "## 빅 맘|Charlotte Linlin",
+    "## 오로치|Kurozumi Orochi",
+    "## 모모노스케|Kozuki Momonosuke",
+    "## 킨에몬|Kin'emon",
+    "## 조로|Roronoa Zoro",
+    "## 나미|Nami",
 ]
 for needle in required_cards:
     if needle not in cards:
@@ -70,6 +78,12 @@ for needle in (
 ):
     if needle not in core + cards:
         raise SystemExit(f"FAIL AU/canon override guard missing: {needle}")
+
+if 'split("\\\\|")' not in main:
+    raise SystemExit("FAIL canon-card alias delimiter parsing")
+for forbidden in ("현재 AU에서 11세이며 이스트블루", "현재 AU에서는 비성적인", "현재 AU의 첫사랑"):
+    if forbidden in cards:
+        raise SystemExit(f"FAIL canon cards hardcode a specific AU: {forbidden}")
 
 if 'applicationId = "com.onepiece.world.v253"' not in gradle:
     raise SystemExit("FAIL applicationId changed; this would isolate existing app data")
