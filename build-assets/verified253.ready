@@ -9,3 +9,4 @@ Export source files for direct RP engine audit.
 Export source for RP system prompt fidelity refactor.
 RP engine patch v2: always-on canon core, scene-based cards, larger NPC and S/M/P/O context.
 RP smoke test core-header assertion corrected; execute updated refactor verification.
+Fix AU-isolation smoke assertion and rerun canon refactor build.
