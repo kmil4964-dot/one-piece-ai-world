@@ -33,7 +33,7 @@ for needle in required_main:
 
 required_core = [
     "[RP ENGINE CORE v2",
-    "원작 인물 재현",
+    "원작 캐릭터 재현",
     "NPC 독립 판단과 정보 한계",
     "렌의 통제권과 사건 판정",
     "장기 연속성: S / M / P / O",
