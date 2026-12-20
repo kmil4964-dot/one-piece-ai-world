@@ -198,37 +198,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: |
-            set -euo pipefail
-            adb start-server
-            adb wait-for-device
-            boot=0
-            for attempt in $(seq 1 90); do
-              state="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)"
-              if [ "$state" = "1" ]; then boot=1; break; fi
-              sleep 2
-            done
-            if [ "$boot" != "1" ]; then
-              echo "::error::Android emulator did not report sys.boot_completed=1"
-              adb devices -l
-              exit 1
-            fi
-            adb shell input keyevent KEYCODE_HOME || true
-            ui_ready=0
-            for attempt in $(seq 1 15); do
-              adb shell uiautomator dump /sdcard/opaw-preflight.xml >/tmp/opaw-uiautomator-preflight.log 2>&1 || true
-              if adb exec-out cat /sdcard/opaw-preflight.xml 2>/dev/null | grep -q '<hierarchy'; then
-                ui_ready=1
-                break
-              fi
-              sleep 2
-            done
-            if [ "$ui_ready" != "1" ]; then
-              echo "::error::Android UIAutomator did not return a hierarchy after boot"
-              cat /tmp/opaw-uiautomator-preflight.log || true
-              adb logcat -d -t 1500 | tail -250
-              exit 1
-            fi
-            echo "PASS emulator readiness: ADB connected, boot complete, UI hierarchy available"
+            python3 build-assets/emulator_preflight.py
             python3 source/OnePieceAIWorld_2.5.2/tools/emulator_smoke.py source/OnePieceAIWorld_2.5.2/app/build/outputs/apk/debug/app-debug.apk
             python3 build-assets/api_openrouter_smoke.py
             python3 build-assets/backup_roundtrip.py
@@ -245,37 +215,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: |
-            set -euo pipefail
-            adb start-server
-            adb wait-for-device
-            boot=0
-            for attempt in $(seq 1 90); do
-              state="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)"
-              if [ "$state" = "1" ]; then boot=1; break; fi
-              sleep 2
-            done
-            if [ "$boot" != "1" ]; then
-              echo "::error::Android emulator did not report sys.boot_completed=1"
-              adb devices -l
-              exit 1
-            fi
-            adb shell input keyevent KEYCODE_HOME || true
-            ui_ready=0
-            for attempt in $(seq 1 15); do
-              adb shell uiautomator dump /sdcard/opaw-preflight.xml >/tmp/opaw-uiautomator-preflight.log 2>&1 || true
-              if adb exec-out cat /sdcard/opaw-preflight.xml 2>/dev/null | grep -q '<hierarchy'; then
-                ui_ready=1
-                break
-              fi
-              sleep 2
-            done
-            if [ "$ui_ready" != "1" ]; then
-              echo "::error::Android UIAutomator did not return a hierarchy after boot"
-              cat /tmp/opaw-uiautomator-preflight.log || true
-              adb logcat -d -t 1500 | tail -250
-              exit 1
-            fi
-            echo "PASS emulator readiness: ADB connected, boot complete, UI hierarchy available"
+            python3 build-assets/emulator_preflight.py
             python3 source/OnePieceAIWorld_2.5.2/tools/emulator_smoke.py source/OnePieceAIWorld_2.5.2/app/build/outputs/apk/debug/app-debug.apk
             python3 build-assets/api_openrouter_smoke.py
             python3 build-assets/backup_roundtrip.py
