@@ -1,0 +1,16 @@
+name: Temporary One Piece 2.5.3 diagnostic trigger
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  run-diagnostics:
+    if: github.event.issue.pull_request == null && contains(github.event.comment.body, '/run-onepiece-253-audit')
+    uses: kmil4964-dot/one-piece-ai-world/.github/workflows/android-2.5.2.yml@build/android-2.5.2-source
+    permissions:
+      contents: read
