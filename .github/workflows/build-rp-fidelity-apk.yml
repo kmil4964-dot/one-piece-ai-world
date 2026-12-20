@@ -1,0 +1,87 @@
+name: Build RP fidelity APK
+
+on:
+  push:
+    branches:
+      - build/android-2.5.2-source
+    paths:
+      - build-assets/verified253.ready
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-rp-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: build/android-2.5.2-source
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v4.0.4
+
+      - name: Install Android SDK 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Restore verified 2.5.2 source
+        run: |
+          set -euo pipefail
+          cat build-assets/verified252.build*.b64 | base64 --decode > /tmp/source252.tar.xz
+          echo "d6fc556f81bb68ebf30cb446a8a93fa4ad837278519513311e1da70622ab5284  /tmp/source252.tar.xz" | sha256sum --check
+          xz --test /tmp/source252.tar.xz
+          mkdir -p source/OnePieceAIWorld_2.5.2
+          tar -xJf /tmp/source252.tar.xz -C source/OnePieceAIWorld_2.5.2
+
+      - name: Apply 2.5.3 migration and RP fidelity engine
+        run: |
+          set -euo pipefail
+          base64 --decode build-assets/patch_253.py.gz.b64 | gzip -dc > /tmp/patch_253.py
+          mkdir -p source/OnePieceAIWorld_2.5.2/tools
+          if [ ! -f source/OnePieceAIWorld_2.5.2/tools/verify_source.py ]; then
+            printf 'ROOT = None\nsource = ""\n' > source/OnePieceAIWorld_2.5.2/tools/verify_source.py
+          fi
+          if [ ! -f source/OnePieceAIWorld_2.5.2/README.md ]; then
+            printf '# One Piece AI World 2.5.3 test build\n' > source/OnePieceAIWorld_2.5.2/README.md
+          fi
+          python3 /tmp/patch_253.py source/OnePieceAIWorld_2.5.2
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("source/OnePieceAIWorld_2.5.2/app/src/main/java/com/onepiece/world/MainActivity.java")
+          source = path.read_text()
+          old = 'body.put("max_completion_tokens", normalizeOutputTokenLimit(maxOutputTokens));'
+          new = 'body.put("max_tokens", normalizeOutputTokenLimit(maxOutputTokens));'
+          if source.count(old) != 1:
+              raise SystemExit(f"Expected one OpenRouter token-limit field, found {source.count(old)}")
+          path.write_text(source.replace(old, new))
+          PY
+          python3 build-assets/rp_engine_patch.py source/OnePieceAIWorld_2.5.2
+          python3 build-assets/rp_engine_smoke.py source/OnePieceAIWorld_2.5.2
+
+      - name: Build Android 2.5.3 RP fidelity APK
+        working-directory: source/OnePieceAIWorld_2.5.2
+        run: gradle --no-daemon --max-workers=1 --stacktrace :app:assembleDebug
+
+      - name: Verify APK package, version and signature
+        run: |
+          set -euo pipefail
+          APK=source/OnePieceAIWorld_2.5.2/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          ls -lh "$APK"
+          sha256sum "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.onepiece.world.v253'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "versionCode='32' versionName='2.5.3'"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OnePieceAIWorld-2.5.3-RP-Fidelity-apk
+          path: source/OnePieceAIWorld_2.5.2/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
