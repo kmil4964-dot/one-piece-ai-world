@@ -1,6 +1,7 @@
 name: Build and emulator-test One Piece AI World 2.5.3
 
 on:
+  workflow_call:
   push:
     branches:
       - build/android-2.5.2-source
@@ -17,6 +18,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: build/android-2.5.2-source
 
       - uses: actions/setup-java@v4
         with:
