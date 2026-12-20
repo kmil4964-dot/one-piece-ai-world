@@ -1,1 +1,2 @@
 Run an isolated OpenAI invalid-key error-path test and inspect world/chat controls for backup actions on Android 15 and 16 emulators.
+Audit OpenAI/OpenRouter paths and backup/restore implementation before making targeted fixes.
