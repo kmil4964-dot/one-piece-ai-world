@@ -16,3 +16,4 @@ Restore missing Luffy profile card, preserve AU time-axis limits.
 Fix AU-specific conditional assertion and rerun tests.
 Final fidelity-only emulator gates; keep core app smoke and remove unrelated API/SAF automation.
 Build final RP fidelity APK artifact.
+Fix standalone APK Gradle metaspace settings.
