@@ -13,3 +13,4 @@ Fix AU-isolation smoke assertion and rerun canon refactor build.
 Fix Java parser escaping and rebuild RP canon patch.
 Expanded source-grounded canon cards for Wano cast; removed cross-AU hardcoded assumptions.
 Restore missing Luffy profile card, preserve AU time-axis limits.
+Fix AU-specific conditional assertion and rerun tests.
