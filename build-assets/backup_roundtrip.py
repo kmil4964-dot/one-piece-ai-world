@@ -144,27 +144,42 @@ def main() -> None:
     if BACKUP_NAME not in "\n".join(picker):
         click_part("Downloads",4) or click_part("Download",4) or click_part("다운로드",4)
     wait_part((BACKUP_NAME,),20)
-    # DocumentsUI exposes a preview row and a file-name label as separate
-    # accessibility nodes. Prefer the clickable preview row, not the label.
+    # DocumentsUI exposes the preview icon and title separately. The preview
+    # icon opens a preview rather than selecting the document; tap the file row
+    # (the clickable ancestor of the title) and then its Open action.
     root = ui_tree()
-    matching = [n for n in nodes(root) if BACKUP_NAME.lower() in (n.attrib.get("text","")+" "+n.attrib.get("content-desc","")).lower()]
-    print("BACKUP_FILE_MATCH_NODES", [n.attrib for n in matching])
-    preview = [n for n in nodes(root) if "preview the file" in (n.attrib.get("text","")+" "+n.attrib.get("content-desc","")).lower()]
-    candidate = next((n for n in preview if n.attrib.get("clickable") == "true"), None)
-    if candidate is None:
-        candidate = next((n for n in matching if n.attrib.get("clickable") == "true"), None)
-    if candidate is None:
-        raise AssertionError("No clickable file row in Android document picker")
+    title_node = next((n for n in root.iter("node")
+                       if n.attrib.get("resource-id") == "android:id/title"
+                       and n.attrib.get("text") == BACKUP_NAME), None)
+    if title_node is None:
+        raise AssertionError("Backup title node not found in Android document picker")
+    def find_path(parent, target, ancestors=None):
+        ancestors = ancestors or []
+        if parent is target:
+            return ancestors
+        for child in list(parent):
+            result = find_path(child, target, ancestors + [parent])
+            if result is not None:
+                return result
+        return None
+    ancestors = find_path(root, title_node) or []
+    clickable_rows = [n for n in reversed(ancestors)
+                      if n.tag == "node" and n.attrib.get("clickable") == "true"]
+    print("BACKUP_TITLE_NODE", title_node.attrib)
+    print("BACKUP_TITLE_ANCESTORS", [n.attrib for n in ancestors[-6:]])
+    candidate = clickable_rows[0] if clickable_rows else title_node
     click_node(candidate)
     print("BACKUP_FILE_ROW_TAPPED", candidate.attrib)
-    time.sleep(1)
+    time.sleep(1.5)
     root = ui_tree()
-    print("BACKUP_PICKER_AFTER_SELECT", repr(visible(root)))
-    # ACTION_OPEN_DOCUMENT can require the explicit Open action after selection.
-    opened = click_part("Open",4) or click_part("열기",4) or click_part("Select",3) or click_part("선택",3)
+    print("BACKUP_PICKER_AFTER_ROW_TAP", repr(visible(root)))
+    # Some DocumentsUI versions show Open only after selecting the row.
+    opened = click_part("Open",5) or click_part("열기",5) or click_part("Select",4) or click_part("선택",4)
     if not opened:
         adb("shell","input","keyevent","KEYCODE_ENTER",check=False)
-        time.sleep(1)
+        time.sleep(1.5)
+    root = ui_tree()
+    print("BACKUP_PICKER_AFTER_OPEN", repr(visible(root)))
     confirmation = wait_part(("백업 안의 AU들을 현재 데이터에 추가할까?", "가져온 AU는", "복원까지 완료했어", "가져온 AU"), 25)
     if any("백업 안의 AU들을 현재 데이터에 추가할까?" in item for item in confirmation):
         if not click_part("가져오기", 8):
