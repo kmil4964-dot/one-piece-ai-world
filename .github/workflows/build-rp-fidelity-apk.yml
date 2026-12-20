@@ -64,6 +64,12 @@ jobs:
           python3 build-assets/rp_engine_patch.py source/OnePieceAIWorld_2.5.2
           python3 build-assets/rp_engine_smoke.py source/OnePieceAIWorld_2.5.2
 
+      - name: Configure Gradle memory
+        working-directory: source/OnePieceAIWorld_2.5.2
+        run: |
+          set -euo pipefail
+          sed -i 's/-Xmx512m/-Xmx2g/; s/MaxMetaspaceSize=192m/MaxMetaspaceSize=768m/; s/ReservedCodeCacheSize=64m/ReservedCodeCacheSize=256m/' gradle.properties
+
       - name: Build Android 2.5.3 RP fidelity APK
         working-directory: source/OnePieceAIWorld_2.5.2
         run: gradle --no-daemon --max-workers=1 --stacktrace :app:assembleDebug
