@@ -8,3 +8,4 @@ Fix OpenRouter Spinner test selection and verify SAF backup round-trip on Androi
 Export source files for direct RP engine audit.
 Export source for RP system prompt fidelity refactor.
 RP engine patch v2: always-on canon core, scene-based cards, larger NPC and S/M/P/O context.
+RP smoke test core-header assertion corrected; execute updated refactor verification.
