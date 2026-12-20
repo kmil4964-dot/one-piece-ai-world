@@ -129,6 +129,24 @@ jobs:
           PY
           python3 -m py_compile tools/emulator_smoke.py
 
+      - name: Export restored RP engine sources for audit
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/onepiece-rp-source/app
+          cp source/OnePieceAIWorld_2.5.2/app/src/main/java/com/onepiece/world/MainActivity.java /tmp/onepiece-rp-source/MainActivity.java
+          cp source/OnePieceAIWorld_2.5.2/app/src/main/assets/ren_au_settingbook.txt /tmp/onepiece-rp-source/ren_au_settingbook.txt
+          cp source/OnePieceAIWorld_2.5.2/app/build.gradle.kts /tmp/onepiece-rp-source/app/build.gradle.kts
+          cp source/OnePieceAIWorld_2.5.2/app/src/main/AndroidManifest.xml /tmp/onepiece-rp-source/AndroidManifest.xml
+          cd /tmp
+          zip -qr onepiece-rp-source-audit.zip onepiece-rp-source
+      - name: Upload restored RP engine sources for audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnePieceAIWorld-RP-source-audit
+          path: /tmp/onepiece-rp-source-audit.zip
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Audit API and backup implementation for test design
         working-directory: source/OnePieceAIWorld_2.5.2
         run: |
