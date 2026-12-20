@@ -104,8 +104,7 @@ helpers = r'''
         for (String block : blocks) {
             String trimmed = block.trim();
             if (!trimmed.startsWith("## ")) continue;
-            int lineEnd = trimmed.indexOf('
-');
+            int lineEnd = trimmed.indexOf('\\n');
             if (lineEnd < 0) continue;
             String[] aliases = trimmed.substring(3, lineEnd).split("\\|");
             boolean currentMatch = false;
